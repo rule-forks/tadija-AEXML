@@ -4,8 +4,10 @@
  *  Licensed under the MIT license
  */
 
-import UIKit
+public enum AEXMLError: Swift.Error {
+    case elementNotFound
 
-final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
+    case rootElementMissing
+
+    case parsingFailed
 }

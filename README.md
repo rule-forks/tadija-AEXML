@@ -1,216 +1,49 @@
-[![Swift 6.4](https://img.shields.io/badge/Swift-6.0-orange.svg?style=flat)](https://swift.org)
-[![Platforms iOS | watchOS | tvOS | macOS](https://img.shields.io/badge/Platforms-iOS%20%7C%20watchOS%20%7C%20tvOS%20%7C%20macOS-lightgray.svg?style=flat)](http://www.apple.com)
-[![CocoaPods](https://img.shields.io/cocoapods/v/AEXML.svg?style=flat)](https://cocoapods.org/pods/AEXML)
-[![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://github.com/apple/swift-package-manager)
-[![License MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg?style=flat)](https://github.com/tadija/AEXML/blob/master/LICENSE)
+# tadija-AEXML
 
-# AEXML
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-**Swift minion for simple and lightweight XML parsing**
+A fork of `tadija/AEXML`. Not affiliated with `tadija`.
 
-> I made this for personal use, but feel free to use it or contribute.
-> For more examples check out [Sources](Sources) and [Tests](Tests).
+The API of Marko Tadić's [AEXML](https://github.com/tadija/AEXML) 4.8.0, over rule.codes.
 
-## Index
-- [Intro](#intro)
-- [Features](#features)
-- [Usage](#usage)
-    - [Read XML](#read-xml)
-    - [Write XML](#write-xml)
-- [Installation](#installation)
-- [License](#license)
+Code that is written against the original builds against this package when its manifest changes the lines below. The module is still `AEXML`, and the original's own tests pass against it.
 
-## Intro
-
-This is not a robust full featured XML parser, but rather simple, lightweight and easy to use utility for casual XML handling.
-
-## Features
-- **Read XML** data
-- **Write XML** string
-- Covered with [unit tests](https://github.com/tadija/AEXML/blob/master/Tests/AEXMLTests.swift)
-- Covered with inline docs
-
-## Usage
-
-### Read XML
-Let's say this is some XML string you picked up somewhere and made a variable `data: Data` from that.
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<animals>
-    <cats>
-        <cat breed="Siberian" color="lightgray">Tinna</cat>
-        <cat breed="Domestic" color="darkgray">Rose</cat>
-        <cat breed="Domestic" color="yellow">Caesar</cat>
-        <cat></cat>
-    </cats>
-    <dogs>
-        <dog breed="Bull Terrier" color="white">Villy</dog>
-        <dog breed="Bull Terrier" color="white">Spot</dog>
-        <dog breed="Golden Retriever" color="yellow">Betty</dog>
-        <dog breed="Miniature Schnauzer" color="black">Kika</dog>
-    </dogs>
-</animals>
-```
-
-This is how you can use **AEXML** for working with this data:  
-(for even more examples, look at the unit tests code included in project)
+| The original's name | What gives it here |
+|---|---|
+| Reading: `AEXMLDocument(xml:)`, `loadXML` | [w3c-xml](https://github.com/rule-codes/w3c-xml), rule.codes' reader of XML 1.0, whose elements become `AEXMLElement`s |
+| The same for a document with a fault, an entity declaration or a CDATA section, one nested deeper than 256 elements or longer than ten million bytes, and one read with `shouldProcessNamespaces`, `shouldReportNamespacePrefixes` or `shouldResolveExternalEntities` | Foundation's `XMLParser`, as in the original, so each error is the one it gives |
+| `AEXMLElement`, `AEXMLDocument`, `AEXMLOptions`, `AEXMLError`, the result builders and writing XML | the original's code |
 
 ```swift
-guard
-    let xmlPath = Bundle.main.path(forResource: "example", ofType: "xml"),
-    let data = try? Data(contentsOf: URL(fileURLWithPath: xmlPath))
-else { return }
+// The original
+.package(url: "https://github.com/tadija/AEXML.git", from: "4.8.0")
+.product(name: "AEXML", package: "AEXML")
 
-do {
-    let xmlDoc = try AEXMLDocument(xml: data)
-        
-    // prints the same XML structure as original
-    print(xmlDoc.xml)
-    
-    // prints cats, dogs
-    for child in xmlDoc.root.children {
-        print(child.name)
-    }
-    
-    // prints Optional("Tinna") (first element)
-    print(xmlDoc.root["cats"]["cat"].value)
-    
-    // prints Tinna (first element)
-    print(xmlDoc.root["cats"]["cat"].string)
-    
-    // prints Optional("Kika") (last element)
-    print(xmlDoc.root["dogs"]["dog"].last?.value)
-    
-    // prints Betty (3rd element)
-    print(xmlDoc.root["dogs"].children[2].string)
-    
-    // prints Tinna, Rose, Caesar
-    if let cats = xmlDoc.root["cats"]["cat"].all {
-        for cat in cats {
-            if let name = cat.value {
-                print(name)
-            }
-        }
-    }
-    
-    // prints Villy, Spot
-    for dog in xmlDoc.root["dogs"]["dog"].all! {
-        if let color = dog.attributes["color"] {
-            if color == "white" {
-                print(dog.string)
-            }
-        }
-    }
-    
-    // prints Tinna
-    if let cats = xmlDoc.root["cats"]["cat"].all(withValue: "Tinna") {
-        for cat in cats {
-            print(cat.string)
-        }
-    }
-    
-    // prints Caesar
-    if let cats = xmlDoc.root["cats"]["cat"].all(withAttributes: ["breed" : "Domestic", "color" : "yellow"]) {
-        for cat in cats {
-            print(cat.string)
-        }
-    }
-    
-    // prints 4
-    print(xmlDoc.root["cats"]["cat"].count)
-    
-    // prints Siberian
-    print(xmlDoc.root["cats"]["cat"].attributes["breed"]!)
-    
-    // prints <cat breed="Siberian" color="lightgray">Tinna</cat>
-    print(xmlDoc.root["cats"]["cat"].xmlCompact)
-    
-    // prints Optional(AEXML.AEXMLError.elementNotFound)
-    print(xmlDoc["NotExistingElement"].error)
-}
-catch {
-    print("\(error)")
-}
+// This fork
+.package(url: "https://github.com/rule-forks/tadija-AEXML", branch: "main")
+.product(name: "AEXML", package: "tadija-AEXML")
 ```
 
-### Write XML
-Let's say this is some SOAP XML request you need to generate.  
-Well, you could just build ordinary string for that?
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<soap:Envelope xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <soap:Header>
-    <m:Trans xmlns:m="http://www.w3schools.com/transaction/" soap:mustUnderstand="1">234</m:Trans>
-  </soap:Header>
-  <soap:Body>
-    <m:GetStockPrice>
-      <m:StockName>AAPL</m:StockName>
-    </m:GetStockPrice>
-  </soap:Body>
-</soap:Envelope>
-```
-
-Yes, but, you can also do it in a more structured and elegant way with AEXML:
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
 ```swift
-// create XML Document
-let soapRequest = AEXMLDocument()
-let attributes = ["xmlns:xsi" : "http://www.w3.org/2001/XMLSchema-instance", "xmlns:xsd" : "http://www.w3.org/2001/XMLSchema"]
-let envelope = soapRequest.addChild(name: "soap:Envelope", attributes: attributes)
-let header = envelope.addChild(name: "soap:Header")
-let body = envelope.addChild(name: "soap:Body")
-header.addChild(name: "m:Trans", value: "234", attributes: ["xmlns:m" : "http://www.w3schools.com/transaction/", "soap:mustUnderstand" : "1"])
-let getStockPrice = body.addChild(name: "m:GetStockPrice")
-getStockPrice.addChild(name: "m:StockName", value: "AAPL")
-
-// prints the same XML structure as original
-print(soapRequest.xml)
+platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-Or perhaps like this, using result builders (see [#186](https://github.com/tadija/AEXML/pull/186)):
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. A target that takes the original by the name `"AEXML"` alone also changes to `.product(…)` as above: SwiftPM accepts the short name only where the package has the product's name.
 
-```swift
-@AEXMLDocumentBuilder
-private func buildSoapEnvelope(
-    for action: String,
-    in serviceType: String,
-    with parameters: [String: String] = [:]
-) -> AEXMLDocument {
-    AEXMLElement("s:Envelope", attributes: [
-        "xmlns:s": "http://schemas.xmlsoap.org/soap/envelope/",
-        "s:encodingStyle": "http://schemas.xmlsoap.org/soap/encoding/"
-    ]) {
-        AEXMLElement("s:Body") {
-            AEXMLElement("s:\(action)", attributes: [
-                "xmlns:u": serviceType
-            ]) {
-                for parameter in parameters {
-                    AEXMLElement(
-                        name: parameter.key,
-                        value: parameter.value
-                    )
-                }
-            }
-        }
-    }
-}
+Where another dependency still takes the original, the root package also sets a mirror, with the original's URL exactly as that dependency writes it, `.git` included:
+
+```sh
+swift package config set-mirror --original https://github.com/tadija/AEXML.git --mirror https://github.com/rule-forks/tadija-AEXML
 ```
 
-## Installation
+This works for a dependency that writes `.product(name: "AEXML", package: "AEXML")`. It does not work for one that writes `"AEXML"` alone, because SwiftPM then finds no package of that name; that dependency must change its manifest first. Without a mirror SwiftPM refuses two packages with the same module.
 
-- [Swift Package Manager](https://swift.org/package-manager/):
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
-	```swift
-    .package(url: "https://github.com/tadija/AEXML.git", from: "4.8.0")
-	```
-
-- [CocoaPods](http://cocoapods.org/):
-
-	```ruby
-	pod 'AEXML'
-	```
+No rule.codes package depends on this one.
 
 ## License
-AEXML is released under the MIT license. See [LICENSE](LICENSE) for details.
+
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code marked above as the original's are Marko Tadić's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the original keeps its header.
