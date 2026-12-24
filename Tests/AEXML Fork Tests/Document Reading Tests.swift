@@ -81,7 +81,11 @@ import FoundationXML
         parser.delegate = reference
         let isRead = parser.parse()
         while reference.open.count > 1 { reference.close() }
-        return reference.open[0].children + (isRead ? "" : reference.failure)
+        guard !isRead else { return reference.open[0].children }
+        // Foundation on macOS fails without an error for some documents; AEXML 4.8.0 then throws its own.
+        let unreported = AEXMLError.parsingFailed as NSError
+        return reference.open[0].children
+            + (reference.failure.isEmpty ? "\(unreported.domain) \(unreported.code)" : reference.failure)
     }
 
     @Test(arguments: [
