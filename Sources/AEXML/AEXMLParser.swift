@@ -46,7 +46,11 @@ extension AEXMLParser {
         }
 
         let parser = XMLParser(data: data)
-        parser.delegate = self
+        #if canImport(FoundationXML)
+            parser.delegate = self
+        #else
+            unsafe parser.delegate = self
+        #endif
 
         parser.shouldProcessNamespaces = parserSettings.shouldProcessNamespaces
         parser.shouldReportNamespacePrefixes = parserSettings.shouldReportNamespacePrefixes
