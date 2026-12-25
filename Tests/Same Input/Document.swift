@@ -61,6 +61,7 @@ struct Document {
         ("a notation declaration", { $0.replacing("<!NOTATION[^>]*>", "") }),
         ("an attribute list declaration", { $0.replacing("<!ATTLIST[^>]*>", "") }),
         ("a reference to an undeclared parameter entity", { $0.replacing("%p;", "") }),
+        ("a line break after a name with a colon", { $0.replacing("([<\\s][^\\s<>/=]*:[^\\s<>/=]*)\\r\\n", "$1\n") }),
     ]
 
     private func replacing(_ pattern: String, _ other: String) -> Document {

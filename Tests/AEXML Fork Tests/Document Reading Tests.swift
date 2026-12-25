@@ -164,6 +164,11 @@ import FoundationXML
         #expect(try AEXMLDocument(xml: text).root.value == "1")
     }
 
+    // XML 1.0 section 2.11 reads CR LF as one line feed; libxml2 2.15 keeps the CR in such a name.
+    @Test(arguments: ["a:", "a:b:c"]) func `a line break ends a name with a colon`(_ name: String) throws {
+        #expect(try AEXMLDocument(xml: "<\(name)\r\n/>").root.name == name)
+    }
+
     @Test func `an instruction may have no data`() throws {
         let text = "<a>x<?p?>y</a>"
         #expect(try AEXMLDocument(xml: text).root.value == "xy")

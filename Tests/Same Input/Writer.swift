@@ -101,6 +101,7 @@ struct Writer {
 
     mutating func element(depth: Int) -> String {
         count += 1
+        if random.chance(1) { return "<\(random.pick(["a:", "a:b:c"]))\r\n/>" }
         let name = name()
         var open = "<\(name)\(attributes())"
         if random.chance(10) { open += " xmlns:p='u:p' xmlns:q='u:q' xmlns:r='u:r'" }
