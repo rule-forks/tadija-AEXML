@@ -104,6 +104,8 @@ import FoundationXML
         "<a xmlns:p='u' xmlns:q='u' p:x='1' q:x='2'/>", "<a:b:c/>", "<:a/>", "<a xmlns:p=''/>", "<a xmlns:xml='foo'/>",
         "<a xmlns:xml='http://www.w3.org/XML/1998/namespace'/>", "<a xmlns='http://é/%7e?q#f'/>",
         "<a xmlns:xmlns='u'/>", "<xmlns:a/>", "<a b:c:d='1'/>",
+        "<a xmlns:p='http://www.w3.org/XML/1998/namespace'/>", "<a xmlns='http://www.w3.org/XML/1998/namespace'/>",
+        "<a xmlns:p='http://www.w3.org/2000/xmlns/'/>",
     ])
     func `names keep their prefixes as Foundation keeps them`(_ text: String) {
         #expect(Self.read(Data(text.utf8)) == Self.reference(Data(text.utf8)))
@@ -114,6 +116,7 @@ import FoundationXML
         "<!DOCTYPE a [<!ENTITY e SYSTEM 'f.txt'>]><a>1&e;2</a>", "<!DOCTYPE a SYSTEM 'f.dtd'><a>1&u;2</a>",
         "<!DOCTYPE a SYSTEM 'f.dtd'><a>1</a>", "<!DOCTYPE a [<!ELEMENT a ANY>]><a> <b/> </a>",
         "<!DOCTYPE a PUBLIC '-//W3C//DTD XHTML 1.0 Strict//EN' 'f.dtd'><a>1</a>",
+        "<!DOCTYPE a [<!ELEMENT a (#PA)>]><a/>", "<!DOCTYPE a [<!ELEMEa ANY>]><a/>", "<!DOCTYPE a [garbage]><a/>",
     ])
     func `a document type reads as Foundation reads it`(_ text: String) {
         #expect(Self.read(Data(text.utf8)) == Self.reference(Data(text.utf8)))

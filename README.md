@@ -11,7 +11,7 @@ Code that is written against the original builds against this package when its m
 | The original's name | What gives it here |
 |---|---|
 | Reading: `AEXMLDocument(xml:)`, `loadXML` | [w3c-xml](https://github.com/rule-codes/w3c-xml), rule.codes' reader of XML 1.0, whose elements become `AEXMLElement`s |
-| The same for a document with a fault, an entity declaration or a CDATA section, one nested deeper than 256 elements or longer than ten million bytes, and one read with `shouldProcessNamespaces`, `shouldReportNamespacePrefixes` or `shouldResolveExternalEntities` | Foundation's `XMLParser`, as in the original, so each error is the one it gives |
+| The same for a document with a fault, a CDATA section, a namespace declaration that binds a reserved name, a document type whose internal subset declares an entity or holds anything but attribute lists and notations, one nested deeper than 256 elements or longer than ten million bytes, and one read with `shouldProcessNamespaces`, `shouldReportNamespacePrefixes` or `shouldResolveExternalEntities` | Foundation's `XMLParser`, as in the original, so each error is the one it gives |
 | `AEXMLElement`, `AEXMLDocument`, `AEXMLOptions`, `AEXMLError`, the result builders and writing XML | the original's code |
 
 ```swift
@@ -47,3 +47,11 @@ No rule.codes package depends on this one.
 ## License
 
 This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code marked above as the original's are Marko Tadić's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the original keeps its header.
+
+`rule codes fork input` gives both packages the same XML documents and options, made from a seed by `Tests/Same Input`, and finds the differences listed below and no other.
+
+## What differs from AEXML 4.8.0
+
+- input `an instruction with no data` on Linux: XML 1.0 allows one, such as `<?p?>`, and it is read here. Foundation's parser on Linux ends the process of the original.
+- input `a notation declaration` on Linux: XML 1.0 allows one in a document type, and the document is read here. Foundation's parser on Linux ends the process of the original.
+- input `an attribute list declaration` on Linux: XML 1.0 allows one, and its types and defaults are applied here. Foundation's parser on Linux ends the process of the original for an attribute without a default.
