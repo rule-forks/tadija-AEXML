@@ -169,6 +169,14 @@ import FoundationXML
         #expect(try AEXMLDocument(xml: "<\(name)\r\n/>").root.name == name)
     }
 
+    // XML 1.0 section 2.10 has a parser pass on every character that is not markup; Foundation's on Apple platforms drops these.
+    @Test(arguments: ["\u{FEFF}x", "1.5\u{FEFF}x", "é\u{FEFF}", "\u{FEFF}"])
+    func `a zero width no-break space is kept`(_ value: String) throws {
+        let root = try AEXMLDocument(xml: "<a b='\(value)'>\(value)</a>").root
+        #expect(root.value.map { Array($0.unicodeScalars) } == Array(value.unicodeScalars))
+        #expect(root.attributes["b"].map { Array($0.unicodeScalars) } == Array(value.unicodeScalars))
+    }
+
     @Test func `an instruction may have no data`() throws {
         let text = "<a>x<?p?>y</a>"
         #expect(try AEXMLDocument(xml: text).root.value == "xy")

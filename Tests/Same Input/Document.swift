@@ -9,6 +9,7 @@ struct Document {
     let marked: Bool
     var damage: [(place: UInt64, byte: UInt8)] = []
     let choices: UInt64
+    var built = Writing.pieces
 
     var data: Data {
         var bytes = [UInt8](written.data(using: encoding, allowLossyConversion: true) ?? Data(written.utf8))
@@ -62,12 +63,14 @@ struct Document {
         ("an attribute list declaration", { $0.replacing("<!ATTLIST[^>]*>", "") }),
         ("a reference to an undeclared parameter entity", { $0.replacing("%p;", "") }),
         ("a line break after a name with a colon", { $0.replacing("([<\\s][^\\s<>/=]*:[^\\s<>/=]*)\\r\\n", "$1\n") }),
+        ("a zero width no-break space", { $0.replacing("\\x{FEFF}", "") }),
     ]
 
     private func replacing(_ pattern: String, _ other: String) -> Document {
         var document = self
         document.text = text.replacingOccurrences(of: pattern, with: other, options: .regularExpression)
         document.written = written.replacingOccurrences(of: pattern, with: other, options: .regularExpression)
+        document.built = built.map { $0.replacingOccurrences(of: pattern, with: other, options: .regularExpression) }
         return document
     }
 
