@@ -43,7 +43,7 @@ struct Writer {
 
     mutating func doctype() -> String {
         let root = random.pick(["a", "root", "r"])
-        switch random.number(0...9) {
+        switch random.number(0...10) {
         case 0: return "<!DOCTYPE \(root)>"
         case 1: return "<!DOCTYPE \(root) SYSTEM 'no-such-file.dtd'>"
         case 2: return "<!DOCTYPE \(root) PUBLIC '-//X//DTD X//EN' 'no-such-file.dtd'>"
@@ -53,6 +53,7 @@ struct Writer {
         case 6: return "<!DOCTYPE \(root) [<!ENTITY g '&e;&e;'><!ENTITY e 'ee'><!ENTITY f '&g;&g;'>]>"
         case 7: return "<!DOCTYPE \(root) [<!NOTATION n SYSTEM 'n'><!-- c -->]>"
         case 8: return "<!DOCTYPE \(root) [<!ATTLIST a x1 NMTOKENS #IMPLIED name CDATA 'd'>]>"
+        case 9: return "<!DOCTYPE \(root) [<!ELEMENT a (#PCDATA|b)*> %p;]>"
         default: return "<!DOCTYPE \(root) [<!ATTLIST b _x ID #IMPLIED><!ATTLIST item A CDATA #FIXED '1'>]>"
         }
     }

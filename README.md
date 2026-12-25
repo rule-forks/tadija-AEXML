@@ -11,7 +11,7 @@ Code that is written against the original builds against this package when its m
 | The original's name | What gives it here |
 |---|---|
 | Reading: `AEXMLDocument(xml:)`, `loadXML` | [w3c-xml](https://github.com/rule-codes/w3c-xml), rule.codes' reader of XML 1.0, whose elements become `AEXMLElement`s |
-| The same for a document with a fault, a CDATA section, a namespace declaration that binds a reserved name, a document type whose internal subset declares an entity or holds anything but attribute lists and notations, one nested deeper than 256 elements or longer than ten million bytes, and one read with `shouldProcessNamespaces`, `shouldReportNamespacePrefixes` or `shouldResolveExternalEntities` | Foundation's `XMLParser`, as in the original, so each error is the one it gives |
+| The same for a document with a fault, a CDATA section, a namespace declaration that binds a reserved name, a document type whose internal subset declares an entity, one nested deeper than 256 elements or longer than ten million bytes, and one read with `shouldProcessNamespaces`, `shouldReportNamespacePrefixes` or `shouldResolveExternalEntities` | Foundation's `XMLParser`, as in the original, so each error is the one it gives |
 | `AEXMLElement`, `AEXMLDocument`, `AEXMLOptions`, `AEXMLError`, the result builders and writing XML | the original's code |
 
 ```swift
@@ -55,3 +55,4 @@ This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a
 - input `an instruction with no data` on Linux: XML 1.0 allows one, such as `<?p?>`, and it is read here. Foundation's parser on Linux ends the process of the original.
 - input `a notation declaration` on Linux: XML 1.0 allows one in a document type, and the document is read here. Foundation's parser on Linux ends the process of the original.
 - input `an attribute list declaration` on Linux: XML 1.0 allows one, and its types and defaults are applied here. Foundation's parser on Linux ends the process of the original for an attribute without a default.
+- input `a reference to an undeclared parameter entity`: XML 1.0 makes declaring it a validity constraint, not one of well-formedness, so the document is read here. The original reports Foundation's error for an undeclared entity.

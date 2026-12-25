@@ -60,6 +60,7 @@ struct Document {
         ("an instruction with no data", { $0.replacing("<\\?([^\\s?<>/]+)[ \\t\\r\\n]*\\?>", "<?$1 q?>") }),
         ("a notation declaration", { $0.replacing("<!NOTATION[^>]*>", "") }),
         ("an attribute list declaration", { $0.replacing("<!ATTLIST[^>]*>", "") }),
+        ("a reference to an undeclared parameter entity", { $0.replacing("%p;", "") }),
     ]
 
     private func replacing(_ pattern: String, _ other: String) -> Document {

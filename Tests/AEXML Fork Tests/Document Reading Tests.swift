@@ -116,6 +116,7 @@ import FoundationXML
         "<!DOCTYPE a [<!ENTITY e SYSTEM 'f.txt'>]><a>1&e;2</a>", "<!DOCTYPE a SYSTEM 'f.dtd'><a>1&u;2</a>",
         "<!DOCTYPE a SYSTEM 'f.dtd'><a>1</a>", "<!DOCTYPE a [<!ELEMENT a ANY>]><a> <b/> </a>",
         "<!DOCTYPE a PUBLIC '-//W3C//DTD XHTML 1.0 Strict//EN' 'f.dtd'><a>1</a>",
+        "<!DOCTYPE a [<!ELEMENT a (b, (c | d)*)><!-- e --><?f g?>]><a/>",
         "<!DOCTYPE a [<!ELEMENT a (#PA)>]><a/>", "<!DOCTYPE a [<!ELEMEa ANY>]><a/>", "<!DOCTYPE a [garbage]><a/>",
     ])
     func `a document type reads as Foundation reads it`(_ text: String) {
@@ -155,6 +156,12 @@ import FoundationXML
         #if !canImport(FoundationXML)
         #expect(Self.read(Data(text.utf8)) == Self.reference(Data(text.utf8)))
         #endif
+    }
+
+    // XML 1.0 makes declaring it a validity constraint; Foundation's parser reports error 26.
+    @Test func `a parameter entity needs no declaration`() throws {
+        let text = "<!DOCTYPE a [<!ELEMENT a (#PCDATA)> %p;]><a>1</a>"
+        #expect(try AEXMLDocument(xml: text).root.value == "1")
     }
 
     @Test func `an instruction may have no data`() throws {
