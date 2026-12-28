@@ -4,7 +4,7 @@ import W3C_XML
 extension W3C.XML.Element {
 
     init?(root data: Data) {
-        guard data.count <= 10_000_000, let document = W3C.XML.Document.Parser(depth: 256).document(of: data),
+        guard data.count <= 10_000_000, let document = W3C.XML.Document.Parser(depth: 256, namespaces: .unchecked).document(of: data),
             document.doctype?.internalSubset?.contains("<!ENTITY") != true,
             document.root.isPlain
         else { return nil }
