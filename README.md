@@ -1,8 +1,8 @@
 # tadija-AEXML
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [tadija/AEXML](https://github.com/tadija/AEXML) 4.8.0: its API over rule.codes' packages. Not affiliated with tadija.
 
-A fork of `tadija/AEXML`. Not affiliated with `tadija`.
+The original is the work of tadija, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of Marko Tadić's [AEXML](https://github.com/tadija/AEXML) 4.8.0, over rule.codes.
 
@@ -46,9 +46,9 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 No rule.codes package depends on this one.
 
-## License
+## Notice
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code marked above as the original's are Marko Tadić's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the original keeps its header.
+The names, the tests and the code marked above as the original's are Marko Tadić's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the original keeps its header.
 
 `rule codes fork input` gives both packages the same XML documents and options, made from a seed by `Tests/Same Input`, and finds the differences listed below and no other.
 
@@ -60,3 +60,8 @@ This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a
 - input `a reference to an undeclared parameter entity`: XML 1.0 makes declaring it a validity constraint, not one of well-formedness, so the document is read here. The original reports Foundation's error for an undeclared entity.
 - input `a line break after a name with a colon` on Linux: XML 1.0 reads CR LF as one line feed, so a name such as `a:` ends before it, and it does here. Foundation's parser with libxml2 2.15, as in the `swift:6.4` image, keeps the carriage return in the name. Documents the fork hands to Foundation read as in the original.
 - input `a zero width no-break space` on macOS: XML 1.0 has a parser pass on every character that is not markup, so U+FEFF in a value is kept here. Foundation's parser on Apple platforms drops one that starts an attribute value or a piece of text. Documents the fork hands to Foundation read as in the original.
+
+## License
+
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
